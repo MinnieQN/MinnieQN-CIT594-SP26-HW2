@@ -66,6 +66,7 @@ public class EdgeCaseTests {
         // ========== INTEGER HASH COLLISIONS ==========
         testIntegerCollisions();
         testNegativeHashCodes();
+        testExtremeNegativeHash();
         
         // ========== ORDERING TESTS (BST property) ==========
         testBSTOrderingMaintained();
@@ -536,12 +537,58 @@ public class EdgeCaseTests {
         MyHashTable<String> table = new MyHashTable<>();
         
         // Some strings may have negative hash codes
+        // "polygenelubricants" has a negative hash code
         table.add("test");
         table.add("data");
         table.add("value");
         
         assertEquals(3, table.size(), "should handle negative hash codes");
         assertTrue(table.contains("test") != null, "should find items with any hash");
+        
+        // Test with custom object that has negative hash code
+        MyHashTable<NegativeHashObject> negTable = new MyHashTable<>();
+        NegativeHashObject obj1 = new NegativeHashObject(-100);
+        NegativeHashObject obj2 = new NegativeHashObject(-500);
+        NegativeHashObject obj3 = new NegativeHashObject(Integer.MIN_VALUE);
+        
+        negTable.add(obj1);
+        negTable.add(obj2);
+        negTable.add(obj3);
+        
+        assertEquals(3, negTable.size(), "should handle objects with negative hash codes");
+        assertTrue(negTable.contains(obj1) != null, "should find obj with hash -100");
+        assertTrue(negTable.contains(obj2) != null, "should find obj with hash -500");
+        assertTrue(negTable.contains(obj3) != null, "should find obj with hash MIN_VALUE");
+        
+        // Remove and verify
+        negTable.remove(obj2);
+        assertEquals(2, negTable.size(), "size should be 2 after removal");
+        assertTrue(negTable.contains(obj2) == null, "removed object should not be found");
+    }
+    
+    public static void testExtremeNegativeHash() {
+        MyHashTable<NegativeHashObject> table = new MyHashTable<>(10);
+        
+        // Test Integer.MIN_VALUE which is -2147483648
+        // After & 0x7fffffff, it becomes 2147483648 (still positive in long, but...)
+        // Actually Integer.MIN_VALUE & 0x7fffffff = 0 because MIN_VALUE = 0x80000000
+        NegativeHashObject minVal = new NegativeHashObject(Integer.MIN_VALUE);
+        table.add(minVal);
+        
+        assertTrue(table.contains(minVal) != null, "should handle Integer.MIN_VALUE hash");
+        assertEquals(1, table.size(), "size should be 1");
+        
+        // Test -1 which has all bits set
+        NegativeHashObject negOne = new NegativeHashObject(-1);
+        table.add(negOne);
+        
+        assertTrue(table.contains(negOne) != null, "should handle -1 hash code");
+        assertEquals(2, table.size(), "size should be 2");
+        
+        // Verify both can be removed
+        table.remove(minVal);
+        table.remove(negOne);
+        assertEquals(0, table.size(), "size should be 0 after removing both");
     }
     
     // ========== ORDERING TESTS ==========
@@ -626,5 +673,39 @@ public class EdgeCaseTests {
     public static void fail(String message) {
         System.out.println("FAIL: " + message);
         testsFailed++;
+    }
+}
+
+/**
+ * Helper class for testing negative hash codes
+ */
+class NegativeHashObject implements Comparable<NegativeHashObject> {
+    private int hashValue;
+    
+    public NegativeHashObject(int hashValue) {
+        this.hashValue = hashValue;
+    }
+    
+    @Override
+    public int hashCode() {
+        return hashValue; // Return the negative value directly
+    }
+    
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        NegativeHashObject other = (NegativeHashObject) obj;
+        return hashValue == other.hashValue;
+    }
+    
+    @Override
+    public int compareTo(NegativeHashObject other) {
+        return Integer.compare(this.hashValue, other.hashValue);
+    }
+    
+    @Override
+    public String toString() {
+        return "NegativeHashObject(hash=" + hashValue + ")";
     }
 }
