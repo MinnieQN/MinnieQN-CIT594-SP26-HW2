@@ -5,8 +5,9 @@
  * to maintain the BST structure.
  */
 public class MyTree<T extends Comparable<T>> {
-    // private vatiable
+    // private vatiables
     private MyNode<T> root;
+    private int size;
 
     /**
      * Standard Constructor
@@ -14,6 +15,7 @@ public class MyTree<T extends Comparable<T>> {
      */
     public MyTree() {
         this.root = null;
+        this.size = 0;
     }
 
     // class methods
@@ -33,6 +35,7 @@ public class MyTree<T extends Comparable<T>> {
         // check for empty tree
         if (this.root == null) {
             this.root = new MyNode<T>(item);
+            this.size++;
             return this.root;
         }
 
@@ -67,6 +70,8 @@ public class MyTree<T extends Comparable<T>> {
         } else {
             parent.setRight(newNode);
         }
+        // increment size
+        this.size++;
 
         return newNode;
     }
@@ -179,7 +184,7 @@ public class MyTree<T extends Comparable<T>> {
                 // current node is parent right
                 parent.setRight(successor);
             }
-
+            this.size--;
             return true;
         }
 
@@ -201,6 +206,8 @@ public class MyTree<T extends Comparable<T>> {
             replace.setParent(parent);
         }
 
+        // decrement size
+        this.size--;
         return true;
     }
 
@@ -229,9 +236,9 @@ public class MyTree<T extends Comparable<T>> {
     public String toString() {
         // check for empty tree
         if (this.root == null){
-            return null;
+            return "";
         }
-        
+
         // a StringBuilder to hold and append node's data
         StringBuilder sb = new StringBuilder();
 
@@ -252,10 +259,14 @@ public class MyTree<T extends Comparable<T>> {
      *          null if the tree is empty
      */
     public MyNode<T> getRoot() {
-        if (this.root == null) {
-            return null;
-        }
-
         return this.root;
+    }
+
+    /**
+     * Get the number of items in this BTS
+     * @return the size of BTS
+     */
+    public int getSize() {
+        return this.size;
     }
 }

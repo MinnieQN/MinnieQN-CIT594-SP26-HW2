@@ -35,7 +35,7 @@ public class MyHashTable <T extends Comparable<T>>{
      * @param capacity
      */
     public MyHashTable(int capacity) {
-        this.buckets = (MyTree<T>[]) new MyTree[capacity];
+        this.buckets = new MyTree[capacity];
         this.capacity = capacity;
         this.size = 0;
     }
@@ -63,9 +63,18 @@ public class MyHashTable <T extends Comparable<T>>{
             this.buckets[bucket] = new MyTree<T>();
         }
 
-        //
-        // MyTree inset method handled the duplicate item 
-        return this.buckets[bucket].insert(item);
+        // track if size has changed due to possible duplicates
+        int oldSize = this.buckets[bucket].getSize();
+        // MyTree inset method
+        MyNode<T> result = this.buckets[bucket].insert(item);
+        // check whether the size of tree has changed
+        int newSize = this.buckets[bucket].getSize();
+
+        if (oldSize != newSize) {
+            this.size++;
+        }
+
+        return result;
     }
 
     /**
